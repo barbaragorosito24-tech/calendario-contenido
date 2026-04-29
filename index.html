@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Generador de Calendario de Contenido</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F5F0E8;
+    --ink: #1A1814;
+    --ink-light: #5A5650;
+    --accent: #C85A2A;
+    --accent-light: #F0E0D6;
+    --border: rgba(26,24,20,0.12);
+    --white: #FEFCF9;
+  }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Header */
+  .site-header {
+    background: var(--ink);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 40px,
+      rgba(255,255,255,0.015) 40px,
+      rgba(255,255,255,0.015) 41px
+    );
+  }
+  .site-header .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .site-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    color: var(--white);
+    line-height: 1.1;
+    position: relative;
+  }
+  .site-header h1 em {
+    font-style: italic;
+    color: #E8A080;
+  }
+  .site-header p {
+    margin-top: 1rem;
+    font-size: 15px;
+    color: rgba(255,255,255,0.55);
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+    position: relative;
+  }
+
+  /* Main */
+  .main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  /* Steps */
+  .steps {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 2.5rem;
+    align-items: center;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-light);
+  }
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .step-sep {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Card */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    margin-bottom: 1.25rem;
+    color: var(--ink);
+  }
+
+  /* Form */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+  }
+
+  input[type="text"],
+  input[type="month"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    background: var(--white);
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235A5650' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.5rem 0;
+  }
+
+  /* Button */
+  .btn-generate {
+    width: 100%;
+    padding: 14px 24px;
+    background: var(--accent);
+    color: var(--white);
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-generate:hover { background: #A84820; }
+  .btn-generate:active { transform: scale(0.99); }
+  .btn-generate svg { width: 18px; height: 18px; }
+
+  /* Result */
+  .result-box {
+    display: none;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .result-box.visible { display: block; }
+  .result-header {
+    background: var(--ink);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .result-header span {
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 400;
+  }
+  .result-header strong {
+    font-size: 13px;
+    color: var(--white);
+    font-weight: 500;
+  }
+  .result-text {
+    padding: 1.25rem 1.5rem;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: #F8F5F0;
+    font-family: 'DM Sans', sans-serif;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 280px;
+    overflow-y: auto;
+    border-bottom: 1px solid var(--border);
+  }
+  .result-actions {
+    padding: 1rem 1.5rem;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .btn-copy {
+    padding: 9px 18px;
+    background: var(--accent);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-copy:hover { background: #A84820; }
+  .btn-copy.copied { background: #2A7A4A; }
+  .btn-link {
+    padding: 9px 18px;
+    background: none;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s;
+  }
+  .btn-link:hover { background: var(--cream); }
+  .hint {
+    font-size: 12px;
+    color: var(--ink-light);
+    margin-left: auto;
+    line-height: 1.5;
+    text-align: right;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 12px;
+    color: var(--ink-light);
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 520px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: 1; }
+    .steps { display: none; }
+    .card { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <p class="eyebrow">Herramienta gratuita</p>
+  <h1>Generador de<br><em>calendario de contenido</em></h1>
+  <p>Completá el formulario, copiá el mensaje y pegalo en Claude para obtener tu calendario mensual al instante.</p>
+</header>
+
+<main class="main">
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <span>Completá el formulario</span>
+    </div>
+    <div class="step-sep"></div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <span>Copiá el mensaje</span>
+    </div>
+    <div class="step-sep"></div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <span>Pegalo en Claude</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Tu calendario</div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Nicho o industria</label>
+        <input type="text" id="nicho" placeholder="Ej: fitness, gastronomía, moda..." />
+      </div>
+      <div class="form-group">
+        <label>Mes y año</label>
+        <input type="month" id="mes" />
+      </div>
+      <div class="form-group">
+        <label>Red social</label>
+        <select id="red">
+          <option value="Instagram">Instagram</option>
+          <option value="TikTok">TikTok</option>
+          <option value="Twitter/X">Twitter/X</option>
+          <option value="Facebook">Facebook</option>
+          <option value="LinkedIn">LinkedIn</option>
+          <option value="YouTube">YouTube</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Frecuencia</label>
+        <select id="frecuencia">
+          <option value="diaria">Diaria</option>
+          <option value="3 veces por semana">3 veces por semana</option>
+          <option value="2 veces por semana">2 veces por semana</option>
+          <option value="semanal">Semanal</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tono de comunicación</label>
+        <select id="tono">
+          <option value="cercano y divertido">Cercano y divertido</option>
+          <option value="profesional">Profesional</option>
+          <option value="motivacional">Motivacional</option>
+          <option value="educativo">Educativo</option>
+          <option value="inspiracional">Inspiracional</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Formato de contenido</label>
+        <select id="formato">
+          <option value="variado (posts, reels, stories, carruseles)">Variado</option>
+          <option value="solo posts de imagen">Solo posts</option>
+          <option value="reels y videos">Reels / Videos</option>
+          <option value="carruseles educativos">Carruseles</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Descripción de tu marca o cuenta (opcional)</label>
+        <textarea id="descripcion" placeholder="Ej: Soy coach de nutrición, mi audiencia son mujeres de 25-40 años que buscan comer saludable sin complicaciones..."></textarea>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <button class="btn-generate" onclick="generar()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+      </svg>
+      Generar mensaje para Claude
+    </button>
+  </div>
+
+  <div class="result-box" id="result-box">
+    <div class="result-header">
+      <strong>Mensaje listo para copiar</strong>
+      <span>Paso 2 de 3</span>
+    </div>
+    <div class="result-text" id="result-text"></div>
+    <div class="result-actions">
+      <button class="btn-copy" id="btn-copy" onclick="copiar()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+        </svg>
+        Copiar mensaje
+      </button>
+      <a class="btn-link" href="https://claude.ai" target="_blank">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+        </svg>
+        Abrir Claude
+      </a>
+      <span class="hint">Copiá → abrí Claude → pegá → enviá</span>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Hecho con ❤️ · Funciona con <a href="https://claude.ai" target="_blank">Claude AI</a>
+</footer>
+
+<script>
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+const now = new Date();
+document.getElementById('mes').value = now.toISOString().slice(0, 7);
+
+let mensajeGenerado = '';
+
+function generar() {
+  const nicho = document.getElementById('nicho').value.trim();
+  const mes = document.getElementById('mes').value;
+  const red = document.getElementById('red').value;
+  const frecuencia = document.getElementById('frecuencia').value;
+  const descripcion = document.getElementById('descripcion').value.trim();
+  const tono = document.getElementById('tono').value;
+  const formato = document.getElementById('formato').value;
+
+  if (!nicho) {
+    alert('Por favor completá el nicho o industria.');
+    document.getElementById('nicho').focus();
+    return;
+  }
+  if (!mes) {
+    alert('Por favor seleccioná el mes.');
+    document.getElementById('mes').focus();
+    return;
+  }
+
+  const [year, month] = mes.split('-').map(Number);
+  const nombreMes = MESES[month - 1];
+  const daysInMonth = new Date(year, month, 0).getDate();
+
+  mensajeGenerado = `CALENDARIO_CONTENIDO_REQUEST
+Generá un calendario de contenido para ${nombreMes} ${year} (${daysInMonth} días).
+- Nicho: ${nicho}
+- Red social: ${red}
+- Frecuencia: ${frecuencia}
+- Tono: ${tono}
+- Formato: ${formato}
+${descripcion ? `- Marca: ${descripcion}` : ''}
+
+Mostrá el calendario como una tabla con columnas: Día | Fecha | Tipo | Título | Descripción breve. Distribuí las publicaciones según la frecuencia indicada. Variá los tipos de contenido (Reel, Post, Carrusel, Story, Video). Sé específico y creativo con los títulos.`;
+
+  document.getElementById('result-text').textContent = mensajeGenerado;
+  document.getElementById('result-box').classList.add('visible');
+
+  const btn = document.getElementById('btn-copy');
+  btn.classList.remove('copied');
+  btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copiar mensaje`;
+
+  document.getElementById('result-box').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function copiar() {
+  if (!mensajeGenerado) return;
+  navigator.clipboard.writeText(mensajeGenerado).then(() => {
+    const btn = document.getElementById('btn-copy');
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> ¡Copiado!`;
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copiar mensaje`;
+    }, 2500);
+  });
+}
+</script>
+</body>
+</html>
